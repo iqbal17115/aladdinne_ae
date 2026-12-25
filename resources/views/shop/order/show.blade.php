@@ -225,30 +225,46 @@
             <!--##### Shipping Address #####-->
             <div class="card mt-3">
                 <h5 class="fz-18 border-bottom p-3 m-0">{{ __('Shipping Address') }}</h5>
+                @php
+                    $shippingAddress = $order->address;
+                    $shippingStreet = $order->order_street_name ?? $order->order_address_line ?? $shippingAddress?->street_name ?? $shippingAddress?->address_line;
+                @endphp
 
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12">
+                    <span class="text-color">{{ __('Country/region') }}: </span>
+                    <span class="fw-medium">{{ $order->order_country_id ? \App\Models\Country::find($order->order_country_id)?->name : $shippingAddress?->country?->name ?: 'N/A' }}</span>
+                </div>
+                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12">
                     <span class="text-color">{{ __('Name') }}: </span>
-                    <span class="fw-medium">{{ $order->address?->name }}</span>
+                    <span class="fw-medium">{{ $shippingAddress?->name ?: 'N/A' }}</span>
                 </div>
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12">
-                    <span class="text-color">{{ __('Phone') }}: </span>
-                    <span class="fw-medium">{{ $order->order_phone ?? $order->address?->phone }}</span>
+                    <span class="text-color">{{ __('Mobile number') }}: </span>
+                    <span class="fw-medium">{{ ($order->order_phone_country_code ?? $shippingAddress?->phone_country_code) ? '+'.($order->order_phone_country_code ?? $shippingAddress?->phone_country_code).' ' : '' }}{{ $order->order_phone ?? $shippingAddress?->phone }}</span>
                 </div>
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12">
-                    <span class="text-color">{{ __('Address Type') }}: </span>
-                    <span class="fw-medium">{{ $order->address?->address_type }}</span>
+                    <span class="text-color">{{ __('Street name') }}: </span>
+                    <span class="fw-medium">{{ $shippingStreet ?: 'N/A' }}</span>
                 </div>
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12">
-                    <span class="text-color">{{ __('District / Area') }}: </span>
-                    <span class="fw-medium">{{ $order->order_area ?? 'N/A' }}</span>
+                    <span class="text-color">{{ __('Building name/no') }}: </span>
+                    <span class="fw-medium">{{ $order->order_building_name ?? $shippingAddress?->building_name ?: 'N/A' }}</span>
                 </div>
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12">
-                    <span class="text-color">{{ __('Thana') }}: </span>
-                    <span class="fw-medium">{{ $order->order_thana ?? 'N/A' }}</span>
+                    <span class="text-color">{{ __('City') }}: </span>
+                    <span class="fw-medium">{{ $order->order_city ?? $shippingAddress?->city ?: 'N/A' }}</span>
                 </div>
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12">
-                    <span class="text-color">{{ __('Address Line') }}: </span>
-                    <span class="fw-medium">{{ $order->order_address_line ?? $order->address?->address_line }}</span>
+                    <span class="text-color">{{ __('Area/district') }}: </span>
+                    <span class="fw-medium">{{ $order->order_district ?? $shippingAddress?->district ?: 'N/A' }}</span>
+                </div>
+                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12">
+                    <span class="text-color">{{ __('Nearest landmark') }}: </span>
+                    <span class="fw-medium">{{ $order->order_landmark ?? $shippingAddress?->landmark ?: 'N/A' }}</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-12">
+                    <span class="text-color">{{ __('Add delivery instructions') }}: </span>
+                    <span class="fw-medium">{{ $order->order_delivery_instructions ?? $shippingAddress?->delivery_instructions ?: 'N/A' }}</span>
                 </div>
             </div>
 

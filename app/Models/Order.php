@@ -90,7 +90,13 @@ class Order extends Model
 
         $deliveryAddress = clone $address;
         $deliveryAddress->phone = $this->order_phone ?? $address->phone;
-        $deliveryAddress->address_line = $this->order_address_line ?? $address->address_line;
+        $deliveryAddress->address_line = $this->order_address_line ?? $this->order_street_name ?? $address->street_name ?? $address->address_line;
+        $deliveryAddress->street_name = $this->order_street_name ?? $address->street_name ?? $address->address_line;
+        $deliveryAddress->building_name = $this->order_building_name ?? $address->building_name;
+        $deliveryAddress->city = $this->order_city ?? $address->city;
+        $deliveryAddress->district = $this->order_district ?? $address->district;
+        $deliveryAddress->landmark = $this->order_landmark ?? $address->landmark;
+        $deliveryAddress->delivery_instructions = $this->order_delivery_instructions ?? $address->delivery_instructions;
 
         return $deliveryAddress;
     }

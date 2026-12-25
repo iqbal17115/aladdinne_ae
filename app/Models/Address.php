@@ -21,6 +21,11 @@ class Address extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
+    }
+
     /**
      * Get all of the orders.
      */

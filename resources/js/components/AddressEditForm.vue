@@ -1,586 +1,211 @@
 <template>
     <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 mt-3">
-        <form @submit.prevent="addressFormSubmit()">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                    <label for="name" class="form-label mb-2">
-                        {{ $t("Name") }}
-                        <small class="text-red-500">*</small>
-                    </label>
-                    <input
-                        type="text"
-                        id="name"
-                        v-model="formData.name"
-                        :placeholder="$t('Enter name')"
-                        class="form-input"
-                        :class="
-                            errors && errors?.name
-                                ? 'border-red-500'
-                                : 'border-slate-200 dark:border-slate-700'
-                        "
-                    />
-                    <span
-                        v-if="errors && errors?.name"
-                        class="text-red-500 text-sm"
-                        >{{ errors?.name[0] }}</span
-                    >
-                </div>
-                <div>
-                    <label for="Phone" class="form-label mb-2">
-                        {{ $t("Phone") }}
-                        <small class="text-red-500">*</small>
-                    </label>
-                    <input
-                        type="text"
-                        id="Phone"
-                        :placeholder="$t('Enter phone')"
-                        value="0123456789"
-                        class="form-input"
-                        v-model="formData.phone"
-                        :class="
-                            errors && errors?.phone
-                                ? 'border-red-500'
-                                : 'border-slate-200 dark:border-slate-700'
-                        "
-                        :maxlength="masterStore.phoneMaxLength"
-                        @input="
-                            formData.phone = formData.phone.replace(
-                                /[^\d]/g,
-                                ''
-                            )
-                        "
-                    />
-                    <span
-                        v-if="errors && errors?.phone"
-                        class="text-red-500 text-sm"
-                        >{{ errors?.phone[0] }}</span
-                    >
-                </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6">
-                <div>
-                    <label for="Area" class="form-label mb-2">
-                        {{ $t("District / Area") }}</label
-                    >
-                    <select
-                        id="Area"
-                        v-model="formData.area_id"
-                        :class="[
-                            'form-input',
-                            errors && errors?.area
-                                ? 'border-red-500'
-                                : 'border-slate-200 dark:border-slate-700',
-                        ]"
-                    >
-                        <!-- Placeholder option (disabled so user must pick another option) -->
-                        <option value="" disabled selected>
-                            {{ $t("Select District / Area") }}
-                        </option>
-
-                        <!-- Options -->
-                        <option v-for="area in areaOptions" :value="area.id">
-                            {{ area.name }}
-                        </option>
-                    </select>
-                    <span
-                        v-if="errors && errors?.area"
-                        class="text-red-500 text-sm"
-                        >{{ errors?.area[0] }}</span
-                    >
-                </div>
-
-                <div>
-                    <label for="Thana" class="form-label mb-2">
-                        {{ $t("Thana") }}</label
-                    >
-                    <select
-                        id="Thana"
-                        v-model="formData.thana_id"
-                        class="form-input border-slate-200 dark:border-slate-700"
-                        :disabled="!thanaOptions.length"
-                    >
-                        <option value="">
-                            {{ $t("Select Thana (optional)") }}
-                        </option>
-
-                        <option v-for="thana in thanaOptions" :value="thana.id">
-                            {{ thana.name }}
-                        </option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="address" class="form-label mb-2">
-                        {{ $t("Address Line ") }}
-                        <small class="text-red-500">*</small>
-                    </label>
-                    <input
-                        type="text"
-                        id="address"
-                        v-model="formData.address_line"
-                        :placeholder="$t('Enter address ')"
-                        class="form-input"
-                        :class="
-                            errors && errors?.address_line
-                                ? 'border-red-500'
-                                : 'border-slate-200 dark:border-slate-700'
-                        "
-                    />
-                    <span
-                        v-if="errors && errors?.address_line"
-                        class="text-red-500 text-sm"
-                        >{{ errors?.address_line[0] }}</span
-                    >
-                </div>
+        <form @submit.prevent="addressFormSubmit">
+            <div>
+                <label for="country" class="form-label mb-2">{{ $t("Country/region") }}</label>
+                <select id="country" v-model="formData.country_id" class="form-input">
+                    <option value="" disabled>{{ $t("Select country") }}</option>
+                    <option v-for="country in countryOptions" :key="country.id" :value="String(country.id)">
+                        {{ country.emoji || "" }} {{ country.name }}
+                    </option>
+                </select>
             </div>
 
-            <div class="mt-4">
-                <div
-                    class="text-slate-950 dark:text-white text-base font-medium leading-normal"
-                >
-                    {{ $t("Address Tag") }}
+            <div class="mt-6">
+                <label for="name" class="form-label mb-2">{{ $t("Full name (First and Last name)") }}</label>
+                <input id="name" v-model="formData.name" class="form-input" :placeholder="$t('Full name')" />
+                <span v-if="errors.name" class="text-red-500 text-sm">{{ errors.name[0] }}</span>
+            </div>
+
+            <div class="mt-6">
+                <label for="phone" class="form-label mb-2">{{ $t("Mobile number") }} <small class="text-red-500">*</small></label>
+                <div class="phone-field">
+                    <select v-model="formData.phone_country_code" class="phone-code" aria-label="Country calling code">
+                        <option v-for="country in countryOptions" :key="country.id" :value="country.phone_code">
+                            {{ country.emoji || "" }} +{{ String(country.phone_code || "").replace(/^\+/, "") }}
+                        </option>
+                    </select>
+                    <input id="phone" v-model="formData.phone" type="tel" class="phone-number" :maxlength="masterStore.phoneMaxLength"
+                        :placeholder="$t('555340753')" @input="formData.phone = formData.phone.replace(/[^\d]/g, '')" />
                 </div>
+                <p class="mt-1 text-xs text-slate-500">{{ $t("May be used to assist delivery") }}</p>
+                <span v-if="errors.phone" class="text-red-500 text-sm">{{ errors.phone[0] }}</span>
+            </div>
 
-                <div
-                    class="flex justify-between items-center gap-2 mt-2 flex-wrap"
-                >
-                    <div class="flex items-center gap-2">
-                        <label
-                            for="home"
-                            class="px-3 py-2 bg-white dark:bg-slate-800 rounded-[42px] border flex gap-2 items-center text-slate-600 dark:text-slate-400 text-base font-normal leading-normal cursor-pointer has-[:checked]:border-primary has-[:checked]:text-primary"
-                        >
-                            <input
-                                type="radio"
-                                id="home"
-                                v-model="formData.address_type"
-                                name="tag"
-                                value="home"
-                                class="radio-btn"
-                                :checked="formData.address_type === 'home'"
-                            />
-                            <span class="text-base font-normal">{{
-                                $t("HOME")
-                            }}</span>
-                        </label>
+            <div class="mt-6">
+                <label for="street" class="form-label mb-2">{{ $t("Street name") }} <small class="text-red-500">*</small></label>
+                <input id="street" v-model="formData.street_name" class="form-input" :placeholder="$t('e.g. Omar Ibn Al Khattab Street')" />
+                <span v-if="errors.address_line" class="text-red-500 text-sm">{{ errors.address_line[0] }}</span>
+            </div>
 
-                        <label
-                            for="office"
-                            class="px-3 py-2 bg-white dark:bg-slate-800 rounded-[42px] border flex gap-2 items-center text-slate-600 dark:text-slate-400 text-base font-normal leading-normal cursor-pointer has-[:checked]:border-primary has-[:checked]:text-primary"
-                        >
-                            <input
-                                type="radio"
-                                id="office"
-                                v-model="formData.address_type"
-                                name="tag"
-                                value="office"
-                                class="radio-btn"
-                                :checked="formData.address_type === 'office'"
-                            />
-                            <span class="text-base font-normal">{{
-                                $t("OFFICE")
-                            }}</span>
-                        </label>
+            <div class="mt-6">
+                <label for="building" class="form-label mb-2">{{ $t("Building name/no") }}</label>
+                <input id="building" v-model="formData.building_name" class="form-input" :placeholder="$t('e.g. Princess Tower')" />
+            </div>
+            <div class="mt-6">
+                <label for="city" class="form-label mb-2">{{ $t("City") }}</label>
+                <input id="city" v-model="formData.city" class="form-input" :placeholder="$t('City')" />
+            </div>
+            <div class="mt-6">
+                <label for="district" class="form-label mb-2">{{ $t("Area/district") }}</label>
+                <input id="district" v-model="formData.district" class="form-input" :placeholder="$t('Area or district')" />
+            </div>
+            <div class="mt-6">
+                <label for="landmark" class="form-label mb-2">{{ $t("Nearest landmark") }}</label>
+                <input id="landmark" v-model="formData.landmark" class="form-input" :placeholder="$t('e.g. Galleria Mall')" />
+            </div>
 
-                        <label
-                            for="other"
-                            class="px-3 py-2 bg-white dark:bg-slate-800 rounded-[42px] border flex gap-2 items-center text-slate-600 dark:text-slate-400 text-base font-normal leading-normal cursor-pointer has-[:checked]:border-primary has-[:checked]:text-primary"
-                        >
-                            <input
-                                type="radio"
-                                id="other"
-                                v-model="formData.address_type"
-                                name="tag"
-                                value="other"
-                                class="radio-btn"
-                                :checked="formData.address_type === 'other'"
-                            />
-                            <span class="text-base font-normal">{{
-                                $t("OTHER")
-                            }}</span>
-                        </label>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input
-                            id="default"
-                            v-model="formData.is_default"
-                            name="default"
-                            type="checkbox"
-                            class="w-4 h-4"
-                            :checked="formData.is_default"
-                        />
-                        <label
-                            for="default"
-                            class="text-slate-500 text-sm font-normal leading-tight m-0"
-                        >
-                            {{ $t("Make it default address") }}
-                        </label>
-                    </div>
+            <div class="mt-6">
+                <label for="instructions" class="form-label mb-2">{{ $t("Add delivery instructions") }}</label>
+                <textarea id="instructions" v-model="formData.delivery_instructions" rows="3" class="form-input"
+                    :placeholder="$t('Delivery instructions')"></textarea>
+            </div>
+
+            <fieldset class="mt-6">
+                <legend class="form-label">{{ $t("Address type") }}</legend>
+                <div class="mt-2 flex flex-wrap gap-5">
+                    <label v-for="type in ['home', 'office']" :key="type" class="flex items-center gap-2">
+                        <input v-model="formData.address_type" type="radio" name="address_type" :value="type" />
+                        {{ type === 'home' ? $t("Home (7am-9pm, all days)") : $t("Office (9am-6pm, weekdays)") }}
+                    </label>
                 </div>
-                <div class="flex justify-between items-center gap-2 mt-6">
-                    <button
-                        v-if="!isLoading"
-                        type="submit"
-                        class="px-4 py-3 md:px-6 md:py-4 bg-primary text-white text-sm md:text-base rounded-[10px] w-[140px] md:w-[152px]"
-                    >
-                        {{ $t("Update") }}
-                    </button>
-                    <button
-                        v-else
-                        type="button"
-                        class="px-4 py-3 md:px-6 md:py-4 bg-primary-200 text-primary text-sm md:text-base rounded-[10px] flex justify-center items-center gap-1"
-                        disabled
-                    >
-                        {{ $t("Processing") }} <LoadingSpin />
-                    </button>
+            </fieldset>
 
-                    <button
-                        type="button"
-                        class="bg-white dark:bg-slate-800 rounded-lg py-2 md:py-4 px-2"
-                        @click="deleteModal = true"
-                    >
-                        <div
-                            class="text-red-500 text-base font-medium leading-normal"
-                        >
-                            {{ $t("Delete this") }}
-                        </div>
-                    </button>
-                </div>
+            <label class="mt-5 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                <input v-model="formData.is_default" type="checkbox" class="h-4 w-4" />
+                {{ $t("Use as my default address") }}
+            </label>
+
+            <div class="mt-6 flex items-center justify-between gap-4">
+                <button type="submit" class="rounded-full bg-yellow-300 px-8 py-3 font-semibold text-slate-950 hover:bg-yellow-400">
+                    {{ isLoading ? $t("Processing") : $t("Update") }}
+                </button>
+                <button type="button" class="text-red-500 font-medium" @click="deleteModal = true">{{ $t("Delete this") }}</button>
             </div>
         </form>
     </div>
 
-    <!-- delete modal -->
     <TransitionRoot as="template" :show="deleteModal">
         <Dialog as="div" class="relative z-10" @close="deleteModal = false">
-            <TransitionChild
-                as="template"
-                enter="ease-out duration-300"
-                enter-from="opacity-0"
-                enter-to="opacity-100"
-                leave="ease-in duration-200"
-                leave-from="opacity-100"
-                leave-to="opacity-0"
-            >
-                <div
-                    class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
-                />
-            </TransitionChild>
-            <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-                <div
-                    class="flex min-h-full items-center justify-center p-4 text-center sm:p-0"
-                >
-                    <TransitionChild
-                        as="template"
-                        enter="ease-out duration-300"
-                        enter-from="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                        enter-to="opacity-100 translate-y-0 sm:scale-100"
-                        leave="ease-in duration-200"
-                        leave-from="opacity-100 translate-y-0 sm:scale-100"
-                        leave-to="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    >
-                        <DialogPanel
-                            class="relative transform overflow-hidden rounded-2xl bg-white dark:bg-slate-800 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg"
-                        >
-                            <div class="bg-white dark:bg-slate-800 p-5 sm:p-8 text-center">
-                                <div
-                                    class="bg-red-500 w-14 h-14 md:w-20 md:h-20 rounded-full mx-auto flex justify-center items-center"
-                                >
-                                    <TrashIcon
-                                        class="w-8 h-8 md:w-12 md:h-12 text-white"
-                                    />
-                                </div>
-
-                                <div
-                                    class="mt-3 text-center text-gray-900 text-2xl md:text-3xl font-bold"
-                                >
-                                    {{ $t("Delete address") }}
-                                </div>
-
-                                <div
-                                    class="mt-4 text-center text-slate-700 dark:text-slate-300 text-base md:text-xl font-normal"
-                                >
-                                    {{
-                                        $t(
-                                            "Are you sure want to delete this address"
-                                        )
-                                    }}
-                                </div>
-
-                                <div
-                                    class="flex justify-between items-center gap-4 mt-8"
-                                >
-                                    <button
-                                        class="text-slate-800 dark:text-slate-100 grow text-base font-medium px-4 py-3 md:px-6 md:py-4 rounded-lg md:rounded-[10px] border border-slate-300"
-                                        @click="deleteModal = false"
-                                    >
-                                        {{ $t("Cancel") }}
-                                    </button>
-
-                                    <button
-                                        class="text-white grow bg-red-500 text-base font-medium px-4 py-3 md:px-6 md:py-4 rounded-lg md:rounded-[10px]"
-                                        @click="deleteAddress"
-                                    >
-                                        {{ $t("Yes") }}
-                                    </button>
-                                </div>
-                            </div>
-                        </DialogPanel>
-                    </TransitionChild>
-                </div>
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75" />
+            <div class="fixed inset-0 z-10 flex items-center justify-center p-4">
+                <DialogPanel class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-800 p-8 text-center">
+                    <div class="text-2xl font-bold">{{ $t("Delete address") }}</div>
+                    <div class="mt-4 text-slate-700 dark:text-slate-300">{{ $t("Are you sure want to delete this address") }}</div>
+                    <div class="mt-8 flex gap-4">
+                        <button type="button" class="grow rounded-lg border px-4 py-3" @click="deleteModal = false">{{ $t("Cancel") }}</button>
+                        <button type="button" class="grow rounded-lg bg-red-500 px-4 py-3 text-white" @click="deleteAddress">{{ $t("Yes") }}</button>
+                    </div>
+                </DialogPanel>
             </div>
         </Dialog>
     </TransitionRoot>
 </template>
 
 <script setup>
-import {
-    Dialog,
-    DialogPanel,
-    TransitionChild,
-    TransitionRoot,
-} from "@headlessui/vue";
-import { TrashIcon } from "@heroicons/vue/24/outline";
-import { ref, watch, onMounted } from "vue";
+import axios from "axios";
+import { Dialog, DialogPanel, TransitionRoot } from "@headlessui/vue";
+import { onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
 import { useAuth } from "../stores/AuthStore";
-import ToastSuccessMessage from "./ToastSuccessMessage.vue";
-import LoadingSpin from "./LoadingSpin.vue";
-
 import { useMaster } from "../stores/MasterStore";
-import localization from "../localization";
+
+const props = defineProps({ address: Object });
+const router = useRouter();
+const toast = useToast();
+const authStore = useAuth();
 const masterStore = useMaster();
 
-const t = localization.i18n.global.t;
-const toast = useToast();
-const router = useRouter();
-const authStore = useAuth();
-
 const deleteModal = ref(false);
-
-const props = defineProps({
-    address: Object,
-});
+const isLoading = ref(false);
+const errors = ref({});
+const countryOptions = ref([]);
 
 const formData = ref({
+    country_id: "",
+    phone_country_code: "",
     name: "",
     phone: "",
+    street_name: "",
+    address_line: "",
+    building_name: "",
+    city: "",
+    district: "",
+    landmark: "",
+    delivery_instructions: "",
     area_id: "",
     thana_id: "",
-    flat_no: "",
-    post_code: "",
-    address_line: "",
-    address_line2: "",
     address_type: "home",
+    is_default: false,
     latitude: "",
     longitude: "",
-    is_default: false,
 });
 
-watch(
-    () => props.address,
-    () => {
-        formData.value = props.address;
-        setCurrentLocationIfMissing();
-    }
-);
-
-const errors = ref({});
-
-const areaOptions = ref([]);
-const thanaOptions = ref([]);
-
-const UpdateContent = {
-    component: ToastSuccessMessage,
-    props: {
-        title: t("Address Updated!"),
-        message: t("Address updated successfully"),
-    },
+const hydrate = (address) => {
+    if (!address) return;
+    formData.value = {
+        ...formData.value,
+        ...address,
+        country_id: address.country_id ? String(address.country_id) : "",
+        street_name: address.street_name || address.address_line || "",
+        address_line: address.address_line || address.street_name || "",
+    };
 };
 
-const content = {
-    component: ToastSuccessMessage,
-    props: {
-        title: t("Address Deleted!"),
-        message: t("Address deleted successfully"),
+watch(() => props.address, hydrate, { immediate: true, deep: true });
+
+const getCountries = () => {
+    axios.get("/countries").then((response) => {
+        countryOptions.value = response.data.data.countries || [];
+        if (!formData.value.country_id && countryOptions.value.length) {
+            formData.value.country_id = String(countryOptions.value[0].id);
+            formData.value.phone_country_code = countryOptions.value[0].phone_code || "";
+        }
+    });
+};
+
+watch(
+    () => formData.value.country_id,
+    (countryId) => {
+        const country = countryOptions.value.find((item) => String(item.id) === String(countryId));
+        if (country) formData.value.phone_country_code = country.phone_code || "";
     },
+);
+
+const addressFormSubmit = () => {
+    isLoading.value = true;
+    formData.value.address_line = formData.value.street_name;
+    axios.post(`/address/${props.address.id}/update`, formData.value, { headers: { Authorization: authStore.token } })
+        .then(() => {
+            authStore.fetchAddresses();
+            toast.success("Address updated successfully");
+            router.push({ name: "manage-address" });
+        })
+        .catch((error) => {
+            errors.value = error.response?.data?.errors || {};
+            toast.error(error.response?.data?.message || "Unable to update address");
+        })
+        .finally(() => { isLoading.value = false; });
 };
 
 const deleteAddress = () => {
-    axios
-        .delete(`/address/${props.address.id}/delete`, {
-            headers: {
-                Authorization: authStore.token,
-            },
-        })
+    axios.delete(`/address/${props.address.id}/delete`, { headers: { Authorization: authStore.token } })
         .then(() => {
-            toast(content, {
-                type: "default",
-                hideProgressBar: true,
-                icon: false,
-                position:
-                    masterStore.langDirection === "rtl"
-                        ? "bottom-right"
-                        : "bottom-left",
-                toastClassName: "vue-toastification-alert",
-                timeout: 2000,
-            });
+            authStore.fetchAddresses();
+            toast.success("Address deleted successfully");
             router.push({ name: "manage-address" });
         })
-        .catch((error) => {
-            toast.error(error.response.data.message, {
-                position:
-                    masterStore.langDirection === "rtl"
-                        ? "bottom-right"
-                        : "bottom-left",
-            });
-            if (error.response.status === 401) {
-                authStore.token = null;
-                authStore.user = null;
-                authStore.addresses = [];
-                authStore.favoriteProducts = 0;
-                router.push("/");
-            }
-        });
+        .catch((error) => toast.error(error.response?.data?.message || "Unable to delete address"));
 };
 
-const isLoading = ref(false);
-const addressFormSubmit = () => {
-    isLoading.value = true;
-    axios
-        .post(`/address/${props.address.id}/update`, formData.value, {
-            headers: {
-                Authorization: authStore.token,
-            },
-        })
-        .then(() => {
-            isLoading.value = false;
-            formData.value = {};
-            toast(UpdateContent, {
-                type: "default",
-                hideProgressBar: true,
-                icon: false,
-                position:
-                    masterStore.langDirection === "rtl"
-                        ? "bottom-right"
-                        : "bottom-left",
-                toastClassName: "vue-toastification-alert",
-                timeout: 2000,
-            });
-            router.push({ name: "manage-address" });
-        })
-        .catch((error) => {
-            isLoading.value = false;
-            errors.value = error.response.data.errors;
-            toast.error(error.response.data.message, {
-                position:
-                    masterStore.langDirection === "rtl"
-                        ? "bottom-right"
-                        : "bottom-left",
-            });
-
-            if (error.response.status === 401) {
-                authStore.token = null;
-                authStore.user = null;
-                authStore.addresses = [];
-                authStore.favoriteProducts = 0;
-                router.push("/");
-            }
-        });
-};
-
-const getAreaOptions = () => {
-    axios
-        .get("/areas", formData.value, {
-            headers: {
-                Authorization: authStore.token,
-            },
-        })
-        .then((response) => {
-            areaOptions.value = response.data.data.areas;
-        })
-        .catch((error) => {
-            toast.error(error.response.data.message, {
-                position:
-                    masterStore.langDirection === "rtl"
-                        ? "bottom-right"
-                        : "bottom-left",
-            });
-        });
-};
-
-const getThanaOptions = (areaId) => {
-    if (!areaId) {
-        thanaOptions.value = [];
-        return;
-    }
-    axios
-        .get("/thanas", { params: { area_id: areaId } })
-        .then((response) => {
-            thanaOptions.value = response.data.data.thanas;
-        })
-        .catch(() => {
-            thanaOptions.value = [];
-        });
-};
-
-// Only capture the browser's current location if this address doesn't
-// already have real saved coordinates - editing an address shouldn't
-// silently overwrite a previously-set location with the editor's position.
-const setCurrentLocationIfMissing = () => {
-    if (formData.value.latitude && formData.value.longitude) {
-        return;
-    }
-    if (!navigator.geolocation) {
-        return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-        (position) => {
-            formData.value.latitude = position.coords.latitude;
-            formData.value.longitude = position.coords.longitude;
-        },
-        () => {
-            formData.value.latitude = 0;
-            formData.value.longitude = 0;
-        }
-    );
-};
-
-onMounted(() => {
-    getAreaOptions();
-    setCurrentLocationIfMissing();
-});
-
-watch(
-    () => formData.value.area_id,
-    (newAreaId, oldAreaId) => {
-        if (oldAreaId) {
-            formData.value.thana_id = "";
-        }
-        getThanaOptions(newAreaId);
-    }
-);
+onMounted(getCountries);
 </script>
 
 <style scoped>
-.form-label {
-    @apply text-slate-700 dark:text-slate-300 text-base font-normal leading-normal;
-}
-
-.form-input {
-    @apply p-3 rounded-lg border focus:border-primary w-full outline-none text-base font-normal leading-normal placeholder:text-slate-400;
-}
-
-.formInputCoupon {
-    @apply rounded-lg border border-slate-200 dark:border-slate-700 focus:border-primary w-full outline-none text-base font-normal leading-normal placeholder:text-slate-400;
-}
-
-.radio-btn {
-    @apply w-4 h-4 border appearance-none border-slate-300 rounded-full checked:bg-primary ring-primary checked:outline-1 outline-offset-1 checked:outline-primary checked:outline transition duration-100 ease-in-out m-0;
-}
-
-.radioBtn2 {
-    @apply w-4 h-4 border appearance-none border-slate-300 rounded-full checked:bg-primary ring-primary checked:outline-1 outline-offset-1 checked:outline-primary checked:outline transition duration-100 ease-in-out m-0;
-}
+.form-label { @apply block text-slate-700 dark:text-slate-300 text-sm font-medium; }
+.form-input { @apply p-3 rounded-lg border border-slate-300 focus:border-primary w-full outline-none text-base bg-white dark:bg-slate-700 dark:border-slate-600 dark:text-white placeholder:text-slate-400; }
+.phone-field { @apply grid w-full overflow-hidden rounded-lg border border-slate-300 bg-white dark:bg-slate-700 dark:border-slate-600; grid-template-columns: 6.5rem minmax(0, 1fr); }
+.phone-code { @apply h-12 w-full min-w-0 border-0 border-r border-slate-300 bg-transparent px-2 outline-none dark:border-slate-600; }
+.phone-number { @apply h-12 w-full min-w-0 border-0 bg-transparent px-3 outline-none dark:text-white; }
 </style>

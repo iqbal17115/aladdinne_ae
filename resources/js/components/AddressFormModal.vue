@@ -1,495 +1,124 @@
 <template>
-    <div>
-        <TransitionRoot as="template" :show="authStore.showAddressModal">
-            <Dialog
-                as="div"
-                class="relative z-10"
-                @close="authStore.showAddressModal = false"
-            >
-                <TransitionChild
-                    as="template"
-                    enter="ease-out duration-300"
-                    enter-from="opacity-0"
-                    enter-to="opacity-100"
-                    leave="ease-in duration-200"
-                    leave-from="opacity-100"
-                    leave-to="opacity-0"
-                >
-                    <div
-                        class="fixed inset-0 bg-gray-500 bg-opacity-50 transition-opacity"
-                    />
-                </TransitionChild>
-                <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-                    <div
-                        class="flex min-h-full items-center justify-center p-4 text-center sm:p-0"
-                    >
-                        <TransitionChild
-                            as="template"
-                            enter="ease-out duration-300"
-                            enter-from="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                            enter-to="opacity-100 translate-y-0 sm:scale-100"
-                            leave="ease-in duration-200"
-                            leave-from="opacity-100 translate-y-0 sm:scale-100"
-                            leave-to="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                        >
-                            <DialogPanel
-                                class="relative transform overflow-hidden rounded-2xl bg-white dark:bg-slate-800 text-left shadow-xl transition-all my-8 md:my-0 w-full md:max-w-3xl"
-                            >
-                                <div class="bg-white dark:bg-slate-800 p-5 sm:p-8 relative">
-                                    <!-- close button -->
-                                    <div
-                                        class="w-9 h-9 bg-slate-100 dark:bg-slate-700 rounded-[32px] absolute top-4 right-4 flex justify-center items-center cursor-pointer"
-                                        @click="
-                                            authStore.showAddressModal = false
-                                        "
-                                    >
-                                        <XMarkIcon
-                                            class="w-6 h-6 text-slate-600 dark:text-slate-300"
-                                        />
-                                    </div>
-                                    <!-- end close button -->
+    <TransitionRoot as="template" :show="authStore.showAddressModal">
+        <Dialog as="div" class="relative z-50" @close="authStore.showAddressModal = false">
+            <TransitionChild as="template" enter="ease-out duration-300" enter-from="opacity-0" enter-to="opacity-100"
+                leave="ease-in duration-200" leave-from="opacity-100" leave-to="opacity-0">
+                <div class="fixed inset-0 bg-slate-950/60" />
+            </TransitionChild>
 
-                                    <div
-                                        class="text-slate-950 dark:text-white text-2xl font-medium"
-                                    >
-                                        {{ $t("New Address") }}
-                                    </div>
-
-                                    <form
-                                        @submit.prevent="addressFormSubmit()"
-                                        class="mt-4"
-                                    >
-                                        <div
-                                            class="grid grid-cols-1 sm:grid-cols-2 gap-6"
-                                        >
-                                            <div>
-                                                <label
-                                                    for="name"
-                                                    class="form-label mb-2"
-                                                >
-                                                    {{ $t("Name") }}
-                                                    <small class="text-red-500"
-                                                        >*</small
-                                                    >
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="name"
-                                                    v-model="formData.name"
-                                                    :placeholder="
-                                                        $t('Enter name')
-                                                    "
-                                                    class="form-input"
-                                                    :class="
-                                                        errors && errors?.name
-                                                            ? 'border-red-500'
-                                                            : 'border-slate-200 dark:border-slate-600'
-                                                    "
-                                                />
-                                                <span
-                                                    v-if="
-                                                        errors && errors?.name
-                                                    "
-                                                    class="text-red-500 text-sm"
-                                                    >{{ errors?.name[0] }}</span
-                                                >
-                                            </div>
-                                            <div>
-                                                <label
-                                                    for="Phone"
-                                                    class="form-label mb-2"
-                                                >
-                                                    {{ $t("Phone") }}
-                                                    <small class="text-red-500"
-                                                        >*</small
-                                                    >
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="Phone"
-                                                    :placeholder="
-                                                        $t('Enter phone')
-                                                    "
-                                                    value="0123456789"
-                                                    class="form-input"
-                                                    v-model="formData.phone"
-                                                    :class="
-                                                        errors && errors?.phone
-                                                            ? 'border-red-500'
-                                                            : 'border-slate-200 dark:border-slate-600'
-                                                    "
-                                                    :maxlength="
-                                                        masterStore.phoneMaxLength
-                                                    "
-                                                    @input="
-                                                        formData.phone =
-                                                            formData.phone.replace(
-                                                                /[^\d]/g,
-                                                                ''
-                                                            )
-                                                    "
-                                                />
-                                                <span
-                                                    v-if="
-                                                        errors && errors?.phone
-                                                    "
-                                                    class="text-red-500 text-sm"
-                                                    >{{
-                                                        errors?.phone[0]
-                                                    }}</span
-                                                >
-                                            </div>
-                                        </div>
-
-                                        <!-- <div
-                                            class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6"
-                                        >
-                                            <div>
-                                                <label
-                                                    for="Area"
-                                                    class="form-label mb-2"
-                                                >
-                                                    {{ $t("Area") }}</label
-                                                >
-                                                <input
-                                                    type="text"
-                                                    id="Area"
-                                                    :placeholder="
-                                                        $t('Enter Area')
-                                                    "
-                                                    class="form-input"
-                                                    v-model="formData.area"
-                                                    :class="
-                                                        errors && errors?.area
-                                                            ? 'border-red-500'
-                                                            : 'border-slate-200 dark:border-slate-600'
-                                                    "
-                                                />
-                                                <span
-                                                    v-if="
-                                                        errors && errors?.area
-                                                    "
-                                                    class="text-red-500 text-sm"
-                                                    >{{ errors?.area[0] }}</span
-                                                >
-                                            </div>
-                                            <div>
-                                                <label
-                                                    for="Flat"
-                                                    class="form-label mb-2"
-                                                >
-                                                    {{ $t("Flat") }}</label
-                                                >
-                                                <input
-                                                    type="text"
-                                                    id="Flat"
-                                                    :placeholder="
-                                                        $t('Enter Flat no')
-                                                    "
-                                                    value=""
-                                                    class="form-input"
-                                                    v-model="formData.flat_no"
-                                                    :class="
-                                                        errors &&
-                                                        errors?.flat_no
-                                                            ? 'border-red-500'
-                                                            : 'border-slate-200 dark:border-slate-600'
-                                                    "
-                                                />
-                                                <span
-                                                    v-if="
-                                                        errors &&
-                                                        errors?.flat_no
-                                                    "
-                                                    class="text-red-500 text-sm"
-                                                    >{{
-                                                        errors?.flat_no[0]
-                                                    }}</span
-                                                >
-                                            </div>
-
-                                            <div>
-                                                <label
-                                                    for="Postal"
-                                                    class="form-label mb-2"
-                                                >
-                                                    {{ $t("Postal Code") }}
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="Postal"
-                                                    v-model="formData.post_code"
-                                                    :placeholder="
-                                                        $t('Enter Postal Code')
-                                                    "
-                                                    value=""
-                                                    class="form-input"
-                                                    :class="
-                                                        errors &&
-                                                        errors?.post_code
-                                                            ? 'border-red-500'
-                                                            : 'border-slate-200 dark:border-slate-600'
-                                                    "
-                                                />
-                                                <span
-                                                    v-if="
-                                                        errors &&
-                                                        errors?.post_code
-                                                    "
-                                                    class="text-red-500 text-sm"
-                                                    >{{
-                                                        errors?.post_code[0]
-                                                    }}</span
-                                                >
-                                            </div>
-                                        </div> -->
-
-                                        <div class="mt-6 hidden">
-                                            <!-- Map removed from checkout -->
-                                        </div>
-
-                                        <div
-                                            class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6"
-                                        >
-                                            <div>
-                                                <label
-                                                    for="Area"
-                                                    class="form-label mb-2"
-                                                >
-                                                    {{ $t("Area") }}</label
-                                                >
-                                                <select
-                                                    id="Area"
-                                                    v-model="formData.area_id"
-                                                    :class="[
-                                                        'form-input',
-                                                        errors && errors?.area
-                                                            ? 'border-red-500'
-                                                            : 'border-slate-200',
-                                                    ]"
-                                                >
-                                                    <!-- Placeholder option (disabled so user must pick another option) -->
-                                                    <option
-                                                        value=""
-                                                        disabled
-                                                        selected
-                                                    >
-                                                        {{ $t("Enter Area") }}
-                                                    </option>
-
-                                                    <!-- Options -->
-                                                    <option
-                                                        v-for="area in areaOptions"
-                                                        :value="area.id"
-                                                    >
-                                                        {{ area.name }}
-                                                    </option>
-                                                </select>
-                                                <span
-                                                    v-if="
-                                                        errors && errors?.area
-                                                    "
-                                                    class="text-red-500 text-sm"
-                                                    >{{ errors?.area[0] }}</span
-                                                >
-                                            </div>
-
-                                            <div>
-                                                <label
-                                                    for="address"
-                                                    class="form-label mb-2"
-                                                >
-                                                    {{ $t("Address Line ") }}
-                                                    <small class="text-red-500"
-                                                        >*</small
-                                                    >
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="address"
-                                                    v-model="
-                                                        formData.address_line
-                                                    "
-                                                    :placeholder="
-                                                        $t('Enter address ')
-                                                    "
-                                                    class="form-input"
-                                                    :class="
-                                                        errors &&
-                                                        errors?.address_line
-                                                            ? 'border-red-500'
-                                                            : 'border-slate-200 dark:border-slate-600'
-                                                    "
-                                                />
-                                                <span
-                                                    v-if="
-                                                        errors &&
-                                                        errors?.address_line
-                                                    "
-                                                    class="text-red-500 text-sm"
-                                                    >{{
-                                                        errors?.address_line[0]
-                                                    }}</span
-                                                >
-                                            </div>
-                                            <!-- <div>
-                                                <label for="address2" class="form-label mb-2"> {{ $t('Address Line 2') }}</label>
-                                                <input type="text" id="address2" v-model="formData.address_line2"
-                                                    :placeholder="$t('Enter address 2')" value="" class="form-input"
-                                                    :class="errors && errors?.address_line2 ? 'border-red-500' : 'border-slate-200'" />
-                                                <span v-if="errors && errors?.address_line2"
-                                                    class="text-red-500 text-sm">{{ errors?.address_line2[0] }}</span>
-                                            </div> -->
-                                        </div>
-
-                                        <div class="mt-5">
-                                            <div
-                                                class="text-slate-950 dark:text-white text-base font-medium leading-normal"
-                                            >
-                                                {{ $t("Address Tag") }}
-                                            </div>
-
-                                            <div
-                                                class="flex justify-between items-center gap-2 mt-3 flex-wrap"
-                                            >
-                                                <div
-                                                    class="flex items-center gap-2"
-                                                >
-                                                    <label
-                                                        for="home"
-                                                        class="px-3 py-2 bg-white dark:bg-slate-700 rounded-[42px] border border-slate-200 dark:border-slate-600 flex gap-2 items-center text-slate-600 dark:text-slate-300 text-base font-normal leading-normal cursor-pointer has-[:checked]:border-primary has-[:checked]:text-primary"
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            id="home"
-                                                            v-model="
-                                                                formData.address_type
-                                                            "
-                                                            name="tag"
-                                                            value="home"
-                                                            class="radio-btn"
-                                                            :checked="
-                                                                formData.address_type ===
-                                                                'home'
-                                                            "
-                                                        />
-                                                        <span
-                                                            class="text-base font-normal"
-                                                        >
-                                                            {{
-                                                                $t("HOME")
-                                                            }}</span
-                                                        >
-                                                    </label>
-
-                                                    <label
-                                                        for="office"
-                                                        class="px-3 py-2 bg-white dark:bg-slate-700 rounded-[42px] border border-slate-200 dark:border-slate-600 flex gap-2 items-center text-slate-600 dark:text-slate-300 text-base font-normal leading-normal cursor-pointer has-[:checked]:border-primary has-[:checked]:text-primary"
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            id="office"
-                                                            v-model="
-                                                                formData.address_type
-                                                            "
-                                                            name="tag"
-                                                            value="office"
-                                                            class="radio-btn"
-                                                            :checked="
-                                                                formData.address_type ===
-                                                                'office'
-                                                            "
-                                                        />
-                                                        <span
-                                                            class="text-base font-normal"
-                                                            >{{
-                                                                $t("OFFICE")
-                                                            }}</span
-                                                        >
-                                                    </label>
-
-                                                    <label
-                                                        for="other"
-                                                        class="px-3 py-2 bg-white dark:bg-slate-700 rounded-[42px] border border-slate-200 dark:border-slate-600 flex gap-2 items-center text-slate-600 dark:text-slate-300 text-base font-normal leading-normal cursor-pointer has-[:checked]:border-primary has-[:checked]:text-primary"
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            id="other"
-                                                            v-model="
-                                                                formData.address_type
-                                                            "
-                                                            name="tag"
-                                                            value="other"
-                                                            class="radio-btn"
-                                                            :checked="
-                                                                formData.address_type ===
-                                                                'other'
-                                                            "
-                                                        />
-                                                        <span
-                                                            class="text-base font-normal"
-                                                            >{{
-                                                                $t("OTHER")
-                                                            }}</span
-                                                        >
-                                                    </label>
-                                                </div>
-                                                <div
-                                                    class="flex items-center gap-2"
-                                                >
-                                                    <input
-                                                        id="default"
-                                                        v-model="
-                                                            formData.is_default
-                                                        "
-                                                        name="default"
-                                                        type="checkbox"
-                                                        class="w-4 h-4"
-                                                        :checked="
-                                                            formData.is_default
-                                                        "
-                                                    />
-                                                    <label
-                                                        for="default"
-                                                        class="text-slate-500 dark:text-slate-400 text-sm font-normal leading-tight m-0"
-                                                    >
-                                                        {{
-                                                            $t(
-                                                                "Make it default address"
-                                                            )
-                                                        }}
-                                                    </label>
-                                                </div>
-
-                                                <button
-                                                    type="submit"
-                                                    class="px-8 py-2 bg-primary text-white rounded-[42px]"
-                                                >
-                                                    {{ $t("Submit") }}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </form>
+            <div class="fixed inset-0 overflow-y-auto">
+                <div class="flex min-h-full items-end justify-center sm:items-center p-0 sm:p-4">
+                    <TransitionChild as="template" enter="ease-out duration-300"
+                        enter-from="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                        enter-to="opacity-100 translate-y-0 sm:scale-100" leave="ease-in duration-200"
+                        leave-from="opacity-100" leave-to="opacity-0">
+                        <DialogPanel
+                            class="relative w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-slate-800 shadow-xl">
+                            <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-4 sm:px-8">
+                                <div>
+                                    <h2 class="text-xl font-semibold text-slate-950 dark:text-white">{{ $t("Add an address") }}</h2>
+                                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $t("Enter a new shipping address") }}</p>
                                 </div>
-                            </DialogPanel>
-                        </TransitionChild>
-                    </div>
+                                <button type="button" class="grid h-10 w-10 place-items-center rounded-xl border border-slate-300 dark:border-slate-600"
+                                    @click="authStore.showAddressModal = false" :aria-label="$t('Close')">
+                                    <XMarkIcon class="h-5 w-5" />
+                                </button>
+                            </div>
+
+                            <form class="p-5 sm:p-8" @submit.prevent="addressFormSubmit">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <div class="sm:col-span-2">
+                                        <label for="country" class="form-label">{{ $t("Country/region") }}</label>
+                                        <select id="country" v-model="formData.country_id" class="form-input" required>
+                                            <option value="" disabled>{{ $t("Select country") }}</option>
+                                            <option v-for="country in countryOptions" :key="country.id" :value="String(country.id)">
+                                                {{ country.emoji || "" }} {{ country.name }}
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="name" class="form-label">{{ $t("Full name (First and Last name)") }}</label>
+                                        <input id="name" v-model="formData.name" class="form-input" :placeholder="$t('Full name')" />
+                                        <span v-if="errors.name" class="text-red-500 text-sm">{{ errors.name[0] }}</span>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="phone" class="form-label">{{ $t("Mobile number") }} <small class="text-red-500">*</small></label>
+                                        <div class="phone-field">
+                                            <select v-model="formData.phone_country_code" class="phone-code" aria-label="Country calling code">
+                                                <option v-for="country in countryOptions" :key="country.id" :value="country.phone_code">
+                                                    {{ country.emoji || "" }} +{{ String(country.phone_code || "").replace(/^\+/, "") }}
+                                                </option>
+                                            </select>
+                                            <input id="phone" v-model="formData.phone" type="tel" class="phone-number" :maxlength="masterStore.phoneMaxLength"
+                                                :placeholder="$t('Mobile number')" @input="formData.phone = formData.phone.replace(/[^\d]/g, '')" />
+                                        </div>
+                                        <p class="mt-1 text-xs text-slate-500">{{ $t("May be used to assist delivery") }}</p>
+                                        <span v-if="errors.phone" class="text-red-500 text-sm">{{ errors.phone[0] }}</span>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="street" class="form-label">{{ $t("Street name") }} <small class="text-red-500">*</small></label>
+                                        <input id="street" v-model="formData.street_name" class="form-input" :placeholder="$t('e.g. Omar Ibn Al Khattab Street')" />
+                                        <span v-if="errors.address_line" class="text-red-500 text-sm">{{ errors.address_line[0] }}</span>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="building" class="form-label">{{ $t("Building name/no") }}</label>
+                                        <input id="building" v-model="formData.building_name" class="form-input" :placeholder="$t('e.g. Princess Tower')" />
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label for="city" class="form-label">{{ $t("City") }} <small class="text-red-500">*</small></label>
+                                        <input id="city" v-model="formData.city" class="form-input" :placeholder="$t('City')" />
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label for="district" class="form-label">{{ $t("Area/district") }}</label>
+                                        <input id="district" v-model="formData.district" class="form-input" :placeholder="$t('Area or district')" />
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label for="landmark" class="form-label">{{ $t("Nearest landmark") }}</label>
+                                        <input id="landmark" v-model="formData.landmark" class="form-input" :placeholder="$t('e.g. Galleria Mall')" />
+                                    </div>
+                                </div>
+
+                                <div class="mt-6">
+                                    <label for="instructions" class="form-label">{{ $t("Add delivery instructions") }}</label>
+                                    <textarea id="instructions" v-model="formData.delivery_instructions" rows="3" class="form-input"
+                                        :placeholder="$t('Delivery instructions')"></textarea>
+                                </div>
+
+                                <fieldset class="mt-6">
+                                    <legend class="form-label">{{ $t("Address type") }}</legend>
+                                    <div class="mt-2 flex flex-wrap gap-5">
+                                        <label v-for="type in ['home', 'office']" :key="type" class="flex items-center gap-2">
+                                            <input v-model="formData.address_type" type="radio" name="address_type" :value="type" />
+                                            {{ type === 'home' ? $t("Home (7am-9pm, all days)") : $t("Office (9am-6pm, weekdays)") }}
+                                        </label>
+                                    </div>
+                                </fieldset>
+
+                                <label class="mt-5 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                    <input v-model="formData.is_default" type="checkbox" class="h-4 w-4" />
+                                    {{ $t("Use as my default address") }}
+                                </label>
+
+                                <button type="submit" class="mt-6 rounded-full bg-yellow-300 px-8 py-3 font-semibold text-slate-950 hover:bg-yellow-400">
+                                    {{ $t("Use this address") }}
+                                </button>
+                            </form>
+                        </DialogPanel>
+                    </TransitionChild>
                 </div>
-            </Dialog>
-        </TransitionRoot>
-    </div>
+            </div>
+        </Dialog>
+    </TransitionRoot>
 </template>
 
 <script setup>
-import {
-    Dialog,
-    DialogPanel,
-    TransitionChild,
-    TransitionRoot,
-} from "@headlessui/vue";
+import { Dialog, DialogPanel, TransitionChild, TransitionRoot } from "@headlessui/vue";
 import { XMarkIcon } from "@heroicons/vue/24/solid";
-import { onMounted, ref } from "vue";
-
+import { onMounted, ref, watch } from "vue";
 import { useAuth } from "../stores/AuthStore";
 import { useToast } from "vue-toastification";
 import { useMaster } from "../stores/MasterStore";
@@ -498,127 +127,72 @@ const masterStore = useMaster();
 const toast = useToast();
 const authStore = useAuth();
 
-const formData = ref({
+const emptyForm = () => ({
+    country_id: "",
+    phone_country_code: "",
     name: "",
     phone: "",
+    street_name: "",
+    building_name: "",
+    city: "",
+    district: "",
+    landmark: "",
+    delivery_instructions: "",
     area_id: "",
-    flat_no: "",
-    post_code: "",
     address_line: "",
-    address_line2: "",
     address_type: "home",
-    latitude: "",
-    longitude: "",
     is_default: false,
 });
 
+const formData = ref(emptyForm());
 const errors = ref({});
-
+const countryOptions = ref([]);
 const areaOptions = ref([]);
 
 const addressFormSubmit = () => {
-    axios
-        .post("/address/store", formData.value, {
-            headers: {
-                Authorization: authStore.token,
-            },
-        })
+    formData.value.address_line = formData.value.street_name;
+    axios.post("/address/store", formData.value, { headers: { Authorization: authStore.token } })
         .then((response) => {
-            toast.success(response.data.message, {
-                position:
-                    masterStore.langDirection === "rtl"
-                        ? "bottom-right"
-                        : "bottom-left",
-            });
-            formData.value = {
-                name: "",
-                phone: "",
-                area_id: "",
-                flat_no: "",
-                post_code: "",
-                address_line: "",
-                address_line2: "",
-                address_type: "home",
-                latitude: "",
-                longitude: "",
-                is_default: false,
-            };
+            toast.success(response.data.message);
+            formData.value = emptyForm();
             authStore.fetchAddresses();
             authStore.showAddressModal = false;
             authStore.showChangeAddressModal = true;
         })
         .catch((error) => {
-            errors.value = error.response.data.errors;
-            toast.error(error.response.data.message, {
-                position:
-                    masterStore.langDirection === "rtl"
-                        ? "bottom-right"
-                        : "bottom-left",
-            });
+            errors.value = error.response?.data?.errors || {};
+            toast.error(error.response?.data?.message || "Unable to save address");
         });
 };
 
-const getAreaOptions = () => {
-    axios
-        .get("/areas", formData.value, {
-            headers: {
-                Authorization: authStore.token,
-            },
-        })
-        .then((response) => {
-            areaOptions.value = response.data.data.areas;
-        })
-        .catch((error) => {
-            toast.error(error.response.data.message, {
-                position:
-                    masterStore.langDirection === "rtl"
-                        ? "bottom-right"
-                        : "bottom-left",
-            });
-        });
-};
-
-const setCurrentLocation = () => {
-    if (!navigator.geolocation) {
-        return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-        (position) => {
-            formData.value.latitude = position.coords.latitude;
-            formData.value.longitude = position.coords.longitude;
-        },
-        () => {
-            formData.value.latitude = 0;
-            formData.value.longitude = 0;
+const getOptions = () => {
+    axios.get("/countries").then((response) => {
+        countryOptions.value = response.data.data.countries || [];
+        if (!formData.value.country_id && countryOptions.value.length) {
+            formData.value.country_id = String(countryOptions.value[0].id);
+            formData.value.phone_country_code = countryOptions.value[0].phone_code || "";
         }
-    );
+    });
+    axios.get("/areas").then((response) => {
+        areaOptions.value = response.data.data.areas || [];
+        if (!formData.value.area_id && areaOptions.value.length) {
+            formData.value.area_id = String(areaOptions.value[0].id);
+        }
+    });
 };
 
-onMounted(() => {
-    getAreaOptions();
-    setCurrentLocation();
+onMounted(getOptions);
+
+watch(() => formData.value.country_id, (countryId) => {
+    const country = countryOptions.value.find((item) => String(item.id) === String(countryId));
+    if (country) formData.value.phone_country_code = country.phone_code || "";
 });
 </script>
 
 <style scoped>
-.form-label {
-    @apply text-slate-700 dark:text-slate-300 text-base font-normal leading-normal;
-}
-
-.form-input {
-    @apply p-3 rounded-lg border focus:border-primary w-full outline-none text-base font-normal leading-normal placeholder:text-slate-400 bg-white dark:bg-slate-700 dark:text-white dark:placeholder:text-slate-500;
-}
-
-.formInputCoupon {
-    @apply rounded-lg border border-slate-200 focus:border-primary w-full outline-none text-base font-normal leading-normal placeholder:text-slate-400;
-}
-
-.radio-btn {
-    @apply w-5 h-5 border appearance-none border-slate-300 rounded-full checked:bg-primary ring-primary checked:outline-1 outline-offset-1 checked:outline-primary checked:outline transition duration-100 ease-in-out m-0;
-}
-
-.radioBtn2 {
-    @apply w-4 h-4 border appearance-none border-slate-300 rounded-full checked:bg-primary ring-primary checked:outline-1 outline-offset-1 checked:outline-primary checked:outline transition duration-100 ease-in-out m-0;
-}
+.form-label { @apply block mb-2 text-slate-700 dark:text-slate-300 text-sm font-medium; }
+.form-input { @apply p-3 rounded-lg border border-slate-300 focus:border-primary w-full outline-none text-base bg-white dark:bg-slate-700 dark:border-slate-600 dark:text-white placeholder:text-slate-400; }
+.phone-field { @apply grid w-full overflow-hidden rounded-lg border border-slate-300 bg-white dark:bg-slate-700 dark:border-slate-600; grid-template-columns: 6.5rem minmax(0, 1fr); }
+.phone-code { @apply h-12 w-full min-w-0 border-0 border-r border-slate-300 bg-transparent px-2 outline-none dark:border-slate-600; }
+.phone-number { @apply h-12 w-full min-w-0 border-0 bg-transparent px-3 outline-none dark:text-white; }
 </style>

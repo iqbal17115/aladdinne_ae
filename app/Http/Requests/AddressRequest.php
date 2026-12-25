@@ -2,10 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\VerifyManage;
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
 class AddressRequest extends FormRequest
@@ -25,19 +22,17 @@ class AddressRequest extends FormRequest
      */
     public function rules(): array
     {
-        $verifyManage = Cache::rememberForever('verify_manage', function () {
-            return VerifyManage::first();
-        });
-
-        $min = $verifyManage?->phone_min_length ?? 9;
-        $max = $verifyManage?->phone_max_length ?? 16;
-
-        $areaRule = Schema::hasTable('areas') ? 'required|exists:areas,id' : 'nullable';
+        $areaRule = 'nullable';
+        if (Schema::hasTable('areas')) {
+            $areaRule = 'nullable|exists:areas,id';
+        }
         $thanaRule = Schema::hasTable('thanas') ? 'nullable|exists:thanas,id' : 'nullable';
 
         return [
             'name' => ['required', 'string', 'min:5', 'max:100', 'regex:/^[a-zA-Z\s\.\'-]+$/', 'not_regex:/^\s*$/'],
-            'phone' => ['required', 'digits_between:' . $min . ',' . $max],
+            // Address numbers vary by country (for example, UAE local numbers
+            // are shorter than the site's default registration-number setting).
+            'phone' => ['required', 'digits_between:5,16'],
             'area' => 'nullable|string|max:255',
             'flat_no' => 'nullable|string|max:255',
             'post_code' => 'nullable|string|max:255',
@@ -50,6 +45,14 @@ class AddressRequest extends FormRequest
             'email' => ['nullable', 'email:rfc,dns', 'max:150'],
             'area_id' => $areaRule,
             'thana_id' => $thanaRule,
+            'country_id' => 'nullable|integer|exists:countries,id',
+            'phone_country_code' => 'nullable|string|max:10',
+            'street_name' => 'nullable|string|max:255',
+            'building_name' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:255',
+            'district' => 'nullable|string|max:255',
+            'landmark' => 'nullable|string|max:255',
+            'delivery_instructions' => 'nullable|string|max:1000',
         ];
     }
 

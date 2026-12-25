@@ -325,18 +325,13 @@
                 <p class="fw-500 pt-1">{{ $user?->name }}</p>
                 <div class="text-gray pt-1">{{ __('Address') }}:</div>
                 <p class="fw-500 pt-1 address">
-                    @if ($address?->address_type)
-                        {{ __($address?->address_type) }}
-                    @endif
-                    @if ($order->order_address_line ?? $address?->address_line)
-                        ,{{ $order->order_address_line ?? $address?->address_line }}
-                    @endif
-                    @if ($address?->address_line2)
-                        ,{{ $address->address_line2 }}
-                    @endif
-                    @if ($address?->area)
-                        ,{{ $address?->area }}
-                    @endif
+                    {{ $order->order_country_id ? \App\Models\Country::find($order->order_country_id)?->name : $address?->country?->name }}<br>
+                    {{ $order->order_street_name ?? $order->order_address_line ?? $address?->street_name ?? $address?->address_line }}<br>
+                    {{ $order->order_building_name ?? $address?->building_name }}<br>
+                    {{ $order->order_city ?? $address?->city }}<br>
+                    {{ $order->order_district ?? $address?->district }}<br>
+                    {{ $order->order_landmark ?? $address?->landmark }}<br>
+                    {{ $order->order_delivery_instructions ?? $address?->delivery_instructions }}
                 </p>
 
                 <div class="text-gray pt-1">
@@ -345,7 +340,7 @@
                 </div>
                 <div class="text-gray pt-1">
                     {{ __('Phone') }}:
-                    <span class="fw-500 pt-1" style="color:  #000">{{ $order->order_phone ?? $address?->phone ?? $user?->phone }}</span>
+                    <span class="fw-500 pt-1" style="color:  #000">{{ ($order->order_phone_country_code ?? $address?->phone_country_code) ? '+'.($order->order_phone_country_code ?? $address?->phone_country_code).' ' : '' }}{{ $order->order_phone ?? $address?->phone ?? $user?->phone }}</span>
                 </div>
             </div>
 

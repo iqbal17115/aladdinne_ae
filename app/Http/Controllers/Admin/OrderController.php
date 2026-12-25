@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Thana;
 use App\Models\User;
+use App\Models\Country;
 use App\Models\CourierTracking;
 use App\Repositories\NotificationRepository;
 use App\Repositories\OrderRepository;
@@ -55,6 +56,7 @@ class OrderController extends Controller
         $orderStatus = OrderStatus::cases();
         $order->load(['products.sizes', 'products.colors', 'payments']);
         $areas = Area::isActive()->orderBy('name')->get();
+        $countries = Country::query()->where('is_active', true)->orderBy('name')->get();
         $address = $order->address;
         $matchingArea = $areas->firstWhere('name', $order->order_area);
         $selectedAreaId = old('area_id', $matchingArea?->id ?? $address?->area_id);
@@ -106,7 +108,7 @@ class OrderController extends Controller
 
         $courierTracking = CourierTracking::where('order_id', $order->id)->latest('id')->first();
 
-        return view('admin.order.show', compact('order', 'orderStatus', 'riders', 'courierTracking', 'canEditItems', 'availableProductsData', 'areas', 'thanas', 'selectedAreaId', 'selectedThanaId'));
+        return view('admin.order.show', compact('order', 'orderStatus', 'riders', 'courierTracking', 'canEditItems', 'availableProductsData', 'areas', 'thanas', 'selectedAreaId', 'selectedThanaId', 'countries'));
     }
 
     public function updateItems(Order $order, Request $request, AdminOrderItemService $itemService)
@@ -148,6 +150,14 @@ class OrderController extends Controller
         $validated = $request->validate([
             'order_phone' => ['nullable', 'string', 'max:50'],
             'order_address_line' => ['nullable', 'string', 'max:2000'],
+            'order_country_id' => ['nullable', 'integer', 'exists:countries,id'],
+            'order_phone_country_code' => ['nullable', 'string', 'max:10'],
+            'order_street_name' => ['nullable', 'string', 'max:255'],
+            'order_building_name' => ['nullable', 'string', 'max:255'],
+            'order_city' => ['nullable', 'string', 'max:255'],
+            'order_district' => ['nullable', 'string', 'max:255'],
+            'order_landmark' => ['nullable', 'string', 'max:255'],
+            'order_delivery_instructions' => ['nullable', 'string', 'max:1000'],
             'area_id' => ['nullable', 'integer', 'exists:areas,id'],
             'thana_id' => ['nullable', 'integer', 'exists:thanas,id'],
             'internal_note' => ['nullable', 'string', 'max:5000'],
@@ -175,6 +185,7 @@ class OrderController extends Controller
         }
 
         unset($validated['area_id'], $validated['thana_id']);
+        $validated['order_address_line'] = $validated['order_street_name'] ?? $validated['order_address_line'] ?? null;
         $validated['order_area'] = $area?->name;
         $validated['order_thana'] = $thana?->name;
 

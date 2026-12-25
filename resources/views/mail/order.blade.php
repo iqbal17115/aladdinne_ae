@@ -128,21 +128,18 @@
                                             <tr>
                                                 <td
                                                     style="width: 100%; font-size: 14px; line-height: 18px; color: #666666;">
-                                                    {{ $order->order_address_line ?? $order->address?->address_line }}
+                                                    {{ $order->order_country_id ? \App\Models\Country::find($order->order_country_id)?->name : $order->address?->country?->name }}
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td
                                                     style="width: 100%; font-size: 14px; line-height: 18px; color: #666666; padding-bottom: 10px;">
-                                                    @if ($order->address?->area)
-                                                        {{ $order->address?->area }}
-                                                    @endif
-                                                    @if ($order->address?->address_line2)
-                                                        , {{ $order->address?->address_line2 }}
-                                                    @endif
-                                                    @if ($order->address?->post_code)
-                                                        , {{ $order->address?->post_code }}
-                                                    @endif
+                                                    {{ $order->order_street_name ?? $order->order_address_line ?? $order->address?->street_name ?? $order->address?->address_line }}<br>
+                                                    {{ $order->order_building_name ?? $order->address?->building_name }}<br>
+                                                    {{ $order->order_city ?? $order->address?->city }}<br>
+                                                    {{ $order->order_district ?? $order->address?->district }}<br>
+                                                    {{ $order->order_landmark ?? $order->address?->landmark }}<br>
+                                                    {{ $order->order_delivery_instructions ?? $order->address?->delivery_instructions }}
                                                 </td>
                                             </tr>
                                         </tbody>

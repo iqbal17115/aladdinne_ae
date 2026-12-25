@@ -30,6 +30,14 @@ class AddressResource extends JsonResource
             'thana_id' => $this->thana_id ?? null,
             'latitude' => $this->latitude ?? '',
             'longitude' => $this->longitude ?? '',
+            'country_id' => $this->country_id ?? null,
+            'phone_country_code' => $this->phone_country_code ?? '',
+            'street_name' => $this->street_name ?? '',
+            'building_name' => $this->building_name ?? '',
+            'city' => $this->city ?? '',
+            'district' => $this->district ?? '',
+            'landmark' => $this->landmark ?? '',
+            'delivery_instructions' => $this->delivery_instructions ?? '',
         ];
     }
 }

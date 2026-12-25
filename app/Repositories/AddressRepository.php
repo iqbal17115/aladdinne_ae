@@ -51,6 +51,14 @@ class AddressRepository extends Repository
             'longitude' => $request->longitude,
             'area_id' => $request->area_id,
             'thana_id' => $request->thana_id,
+            'country_id' => $request->country_id,
+            'phone_country_code' => $request->phone_country_code,
+            'street_name' => $request->street_name,
+            'building_name' => $request->building_name,
+            'city' => $request->city,
+            'district' => $request->district,
+            'landmark' => $request->landmark,
+            'delivery_instructions' => $request->delivery_instructions,
         ]);
     }
 
@@ -84,6 +92,14 @@ class AddressRepository extends Repository
             'thana_id' => $request->thana_id,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
+            'country_id' => $request->country_id,
+            'phone_country_code' => $request->phone_country_code,
+            'street_name' => $request->street_name,
+            'building_name' => $request->building_name,
+            'city' => $request->city,
+            'district' => $request->district,
+            'landmark' => $request->landmark,
+            'delivery_instructions' => $request->delivery_instructions,
         ]);
 
         return $address;
@@ -123,6 +139,14 @@ class AddressRepository extends Repository
                     'longitude' => $request->longitude,
                     'area_id' => $request->area_id,
                     'thana_id' => $request->thana_id,
+                    'country_id' => $request->country_id,
+                    'phone_country_code' => $request->phone_country_code,
+                    'street_name' => $request->street_name,
+                    'building_name' => $request->building_name,
+                    'city' => $request->city,
+                    'district' => $request->district,
+                    'landmark' => $request->landmark,
+                    'delivery_instructions' => $request->delivery_instructions,
                 ]
             );
         }
@@ -158,6 +182,14 @@ class AddressRepository extends Repository
             'longitude' => $request->longitude,
             'area_id' => $request->area_id,
             'thana_id' => $request->thana_id,
+            'country_id' => $request->country_id,
+            'phone_country_code' => $request->phone_country_code,
+            'street_name' => $request->street_name,
+            'building_name' => $request->building_name,
+            'city' => $request->city,
+            'district' => $request->district,
+            'landmark' => $request->landmark,
+            'delivery_instructions' => $request->delivery_instructions,
         ]);
     }
 }

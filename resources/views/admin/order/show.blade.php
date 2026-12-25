@@ -449,30 +449,53 @@
             <!--##### Shipping Address #####-->
             <div class="card mt-3">
                 <h5 class="fz-18 border-bottom p-3 m-0">{{ __('Shipping Address') }}</h5>
+                @php
+                    $shippingAddress = $order->address;
+                    $shippingCountryId = $order->order_country_id ?? $shippingAddress?->country_id;
+                    $shippingCountry = $countries->firstWhere('id', $shippingCountryId) ?? $shippingAddress?->country;
+                    $shippingPhoneCode = $order->order_phone_country_code ?? $shippingAddress?->phone_country_code;
+                    $shippingStreet = $order->order_street_name ?? $order->order_address_line ?? $shippingAddress?->street_name ?? $shippingAddress?->address_line;
+                @endphp
 
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
+                    <span class="text-color">{{ __('Country/region') }}: </span>
+                    <span class="fw-medium">{{ $shippingCountry?->name ?: 'N/A' }}</span>
+                </div>
+                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
                     <span class="text-color">{{ __('Name') }}: </span>
-                    <span class="fw-medium">{{ $order->address?->name }}</span>
+                    <span class="fw-medium">{{ $shippingAddress?->name ?: 'N/A' }}</span>
                 </div>
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
-                    <span class="text-color">{{ __('Phone') }}: </span>
-                    <span class="fw-medium">{{ $order->order_phone ?? $order->address?->phone }}</span>
+                    <span class="text-color">{{ __('Mobile number') }}: </span>
+                    <span class="fw-medium">{{ $shippingPhoneCode ? '+'.$shippingPhoneCode.' ' : '' }}{{ $order->order_phone ?? $shippingAddress?->phone }}</span>
                 </div>
                 <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
+                    <span class="text-color">{{ __('Street name') }}: </span>
+                    <span class="fw-medium">{{ $shippingStreet ?: 'N/A' }}</span>
+                </div>
+                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
+                    <span class="text-color">{{ __('Building name/no') }}: </span>
+                    <span class="fw-medium">{{ $order->order_building_name ?? $shippingAddress?->building_name ?: 'N/A' }}</span>
+                </div>
+                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
+                    <span class="text-color">{{ __('City') }}: </span>
+                    <span class="fw-medium">{{ $order->order_city ?? $shippingAddress?->city ?: 'N/A' }}</span>
+                </div>
+                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
+                    <span class="text-color">{{ __('Area/district') }}: </span>
+                    <span class="fw-medium">{{ $order->order_district ?? $shippingAddress?->district ?: 'N/A' }}</span>
+                </div>
+                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
+                    <span class="text-color">{{ __('Nearest landmark') }}: </span>
+                    <span class="fw-medium">{{ $order->order_landmark ?? $shippingAddress?->landmark ?: 'N/A' }}</span>
+                </div>
+                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
+                    <span class="text-color">{{ __('Add delivery instructions') }}: </span>
+                    <span class="fw-medium">{{ $order->order_delivery_instructions ?? $shippingAddress?->delivery_instructions ?: 'N/A' }}</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
                     <span class="text-color">{{ __('Address Type') }}: </span>
-                    <span class="fw-medium">{{ $order->address?->address_type }}</span>
-                </div>
-                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
-                    <span class="text-color">{{ __('District / Area') }}: </span>
-                    <span class="fw-medium">{{ $order->order_area ?? 'N/A' }}</span>
-                </div>
-                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
-                    <span class="text-color">{{ __('Thana') }}: </span>
-                    <span class="fw-medium">{{ $order->order_thana ?? 'N/A' }}</span>
-                </div>
-                <div class="border-bottom d-flex align-items-center justify-content-between gap-2 px-3 py-12 shipping-row">
-                    <span class="text-color">{{ __('Address Line') }}: </span>
-                    <span class="fw-medium">{{ $order->order_address_line ?? $order->address?->address_line }}</span>
+                    <span class="fw-medium">{{ $shippingAddress?->address_type ?: 'N/A' }}</span>
                 </div>
             </div>
 
@@ -493,44 +516,59 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="order_address_line" class="form-label">{{ __('Address Line') }}</label>
-                            <textarea id="order_address_line" name="order_address_line" class="form-control" rows="2" maxlength="2000">{{ old('order_address_line', $order->order_address_line ?? $order->address?->address_line) }}</textarea>
-                            @error('order_address_line')
+                            <label for="order_country_id" class="form-label">{{ __('Country/region') }}</label>
+                            <select id="order_country_id" name="order_country_id" class="form-select">
+                                <option value="">-</option>
+                                @foreach ($countries as $country)
+                                    <option value="{{ $country->id }}" @selected(old('order_country_id', $order->order_country_id ?? $order->address?->country_id) == $country->id)>
+                                        {{ $country->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="order_phone_country_code" class="form-label">{{ __('Calling code') }}</label>
+                            <input id="order_phone_country_code" name="order_phone_country_code" class="form-control"
+                                value="{{ old('order_phone_country_code', $order->order_phone_country_code ?? $order->address?->phone_country_code) }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="order_street_name" class="form-label">{{ __('Street name') }}</label>
+                            <input id="order_street_name" name="order_street_name" class="form-control"
+                                value="{{ old('order_street_name', $order->order_street_name ?? $order->address?->street_name ?? $order->address?->address_line) }}">
+                            @error('order_street_name')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div class="mb-3">
-                            <label for="order_area" class="form-label">{{ __('District / Area') }}</label>
-                            <select id="order_area" name="area_id" class="form-select">
-                                <option value="">{{ __('Choose area') }}</option>
-                                @foreach ($areas as $area)
-                                    <option value="{{ $area->id }}" @selected(old('area_id', $selectedAreaId) == $area->id)>
-                                        {{ $area->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('area_id')
-                                <div class="text-danger small mt-1">{{ $message }}</div>
-                            @enderror
+                            <label for="order_building_name" class="form-label">{{ __('Building name/no') }}</label>
+                            <input id="order_building_name" name="order_building_name" class="form-control"
+                                value="{{ old('order_building_name', $order->order_building_name ?? $order->address?->building_name) }}">
                         </div>
 
                         <div class="mb-3">
-                            <label for="order_thana" class="form-label">{{ __('Thana') }}</label>
-                            <select id="order_thana" name="thana_id" class="form-select"
-                                {{ $selectedAreaId ? '' : 'disabled' }}>
-                                <option value="">{{ __('Choose thana') }}</option>
-                                @foreach ($thanas as $thana)
-                                    <option value="{{ $thana->id }}" @selected(old('thana_id', $selectedThanaId) == $thana->id)>
-                                        {{ $thana->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('thana_id')
-                                <div class="text-danger small mt-1">{{ $message }}</div>
-                            @enderror
-                            <div id="order-thana-load-error" class="text-danger small mt-1"
-                                data-load-error="{{ __('Could not load thanas. Please try again.') }}" hidden></div>
+                            <label for="order_city" class="form-label">{{ __('City') }}</label>
+                            <input id="order_city" name="order_city" class="form-control"
+                                value="{{ old('order_city', $order->order_city ?? $order->address?->city) }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="order_district" class="form-label">{{ __('Area/district') }}</label>
+                            <input id="order_district" name="order_district" class="form-control"
+                                value="{{ old('order_district', $order->order_district ?? $order->address?->district) }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="order_landmark" class="form-label">{{ __('Nearest landmark') }}</label>
+                            <input id="order_landmark" name="order_landmark" class="form-control"
+                                value="{{ old('order_landmark', $order->order_landmark ?? $order->address?->landmark) }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="order_delivery_instructions" class="form-label">{{ __('Add delivery instructions') }}</label>
+                            <textarea id="order_delivery_instructions" name="order_delivery_instructions" class="form-control" rows="3" maxlength="1000">{{ old('order_delivery_instructions', $order->order_delivery_instructions ?? $order->address?->delivery_instructions) }}</textarea>
                         </div>
 
                         <div class="mb-3">
@@ -624,11 +662,17 @@
                                 </div>
                                 <div class="steadfast-summary-row">
                                     <span class="text-color">{{ __('Phone') }}</span>
-                                    <span class="fw-medium">{{ $order->address?->phone }}</span>
+                                    <span class="fw-medium">{{ ($order->order_phone_country_code ?? $order->address?->phone_country_code) ? '+'.($order->order_phone_country_code ?? $order->address?->phone_country_code).' ' : '' }}{{ $order->order_phone ?? $order->address?->phone }}</span>
                                 </div>
                                 <div class="steadfast-summary-row">
                                     <span class="text-color">{{ __('Address') }}</span>
-                                    <span class="fw-medium text-end">{{ $order->address?->address_line }}{{ $order->order_thana ? ', '.$order->order_thana : '' }}{{ $order->order_area ? ', '.$order->order_area : '' }}</span>
+                                    <span class="fw-medium text-end">
+                                        {{ $order->order_street_name ?? $order->order_address_line ?? $order->address?->street_name ?? $order->address?->address_line }}
+                                        {{ $order->order_building_name ?? $order->address?->building_name }}
+                                        {{ $order->order_city ?? $order->address?->city }}
+                                        {{ $order->order_district ?? $order->address?->district }}
+                                        {{ $order->order_landmark ?? $order->address?->landmark }}
+                                    </span>
                                 </div>
                                 <div class="steadfast-summary-row">
                                     <span class="text-color">{{ __('COD Amount') }}</span>
